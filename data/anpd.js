@@ -4,7 +4,7 @@
    Para acrescentar questões, adicione ao FINAL da lista da disciplina (assim o progresso salvo não se perde). */
 Portal.concurso({
   id: "anpd-2026",
-  sigla: "ANPD",
+  sigla: "ANPD", cor: "#0a6672", icone: "escudo",
   nome: "Agência Nacional de Proteção de Dados",
   cargo: "Especialista em Regulação de Proteção de Dados",
   banca: "cebraspe",

@@ -5,7 +5,7 @@
    Para acrescentar questões, adicione ao FINAL da lista da disciplina. */
 Portal.concurso({
   "id": "bnb-2027",
-  "sigla": "BNB",
+  "sigla": "BNB", "cor": "#a8470f", "icone": "sol",
   "nome": "Banco do Nordeste do Brasil",
   "cargo": "Analista Bancário e Especialista Técnico",
   "banca": "fgv",
