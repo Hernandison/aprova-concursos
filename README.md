@@ -1,0 +1,44 @@
+# Aprova — banco de questões e simulados
+
+Portal estático (HTML, CSS e JavaScript puro, sem build) com banco de questões comentadas, simulados no formato da banca, caderno de erros, anotações e acompanhamento de evolução por cadastro.
+
+Concursos atuais: **ANPD** (Cebraspe, 4 cargos) e **BNB** (FGV, 7 cargos), com 572 questões inéditas e 8 cadernos de provas anteriores do BNB com gabarito definitivo.
+
+## Arquivos
+- `data/anpd.js`, `data/bnb.js`: conhecimentos básicos e dados do concurso
+- `data/anpd-especificos.js`, `data/bnb-especificos.js`: cargos e conhecimentos específicos
+- `data/provas-bnb.js`: gabaritos oficiais das provas anteriores (os cadernos abrem no PDF original)
+- `data/bancas.js`: bancas e regra de pontuação
+- `assets/`: interface
+
+## Publicar no GitHub Pages
+1. Envie todos os arquivos para a raiz do repositório (branch `main`).
+2. Em **Settings → Pages**, escolha *Deploy from a branch*, branch `main`, pasta `/ (root)`.
+3. O endereço será `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+
+## Adicionar um concurso
+1. Copie `data/bnb.js` (múltipla escolha) ou `data/anpd.js` (certo/errado) para `data/novo.js`.
+2. Troque `id`, `sigla`, `nome`, `cargo`, `banca`, `disciplinas` e as questões.
+3. Inclua `<script src="data/novo.js"></script>` no `index.html`, junto dos outros.
+
+Campos da questão: `e` enunciado · `a` alternativas (só múltipla escolha) · `g` gabarito (`"C"`/`"E"` ou índice 0–4) · `t` tópico · `ref` legislação · `c` explicação · `m` macete · `fonte` (ex.: `"Cesgranrio 2024 · Analista Bancário"`; sem ele aparece “Inédita”).
+
+**Sempre acrescente questões no fim da lista da disciplina**: o progresso dos usuários é guardado pela posição.
+
+## Adicionar um cargo
+Em `*-especificos.js`, inclua o cargo em `cargos`, com a lista de disciplinas em `disc`. Disciplina específica leva `p: 2`.
+
+## Adicionar uma prova anterior
+Copie um bloco de `data/provas-bnb.js`. `gab` tem uma letra por questão (`X` = anulada) e `ini` é o número da primeira questão. Pelo site, cada pessoa também pode cadastrar provas em *Provas*.
+
+## Adicionar uma banca
+Inclua um bloco em `data/bancas.js` com `id`, `nome`, `formato` (`"ce"` ou `"me"`), `penalidade` (pontos descontados por erro) e `estilo`.
+
+## Reportar erro
+O botão “Reportar” abre uma issue no repositório definido em `assets/core.js` (`repo`).
+
+## Cadastros e dados
+Cada cadastro guarda respostas, anotações, favoritas e simulados no navegador (localStorage). Não há servidor: para trocar de aparelho, use *seu nome, no topo → Baixar backup*. Login com sincronização entre aparelhos exige um backend (por exemplo Django, Supabase ou Firebase).
+
+## Sobre o conteúdo
+As questões são inéditas, escritas com IA no estilo de cada banca a partir dos editais e da legislação, e ainda sem revisão de professor. Provas oficiais anteriores estão nos links de cada concurso.
