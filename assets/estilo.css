@@ -140,3 +140,18 @@ details summary{cursor:pointer;font-weight:700;color:var(--caneta);font-size:.95
 #toast.on{opacity:1}
 code{background:var(--guia-bg);padding:1px 6px;border-radius:4px;font-size:.88em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* cargos em foco */
+.focos{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.focos button,.focos a{text-align:left;min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid var(--guia);background:var(--papel);color:var(--tinta);font-weight:700;font-size:.92rem;cursor:pointer;display:flex;align-items:center}
+.focos button.on{background:var(--caneta);border-color:var(--caneta);color:var(--sobre)}
+.focos a{border-color:transparent;background:transparent;color:var(--caneta)}
+fieldset{border:0;padding:0;margin:0 0 14px}
+legend{font-weight:800;font-size:1.05rem;padding:8px 0 2px}
+/* por que não são as outras */
+.pqs{list-style:none;margin:4px 0 14px;padding:0}
+.pqs li{display:flex;gap:12px;padding:7px 0;border-top:1px solid var(--linha)}.pqs li:first-child{border-top:0}
+.pqs b{flex:none;display:grid;place-items:center;width:32px;height:23px;margin-top:2px;border-radius:50%;border:2px solid var(--erro);color:var(--erro);font-size:.8rem}
+.cmt{margin-top:12px;border-top:1.5px solid var(--guia2)}
+.cmt .lst p{margin:2px 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmt .campo{margin-top:14px}

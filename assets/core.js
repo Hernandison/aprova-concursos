@@ -3,6 +3,8 @@ window.Portal = {
   config: { nome: "Aprova", repo: "Hernandison/aprova-concursos" },
   bancas: {}, concursos: {}, ordem: [], provas: [],
   banca: function (b) { this.bancas[b.id] = b; },
+  porques: {},
+  porque: function (o) { Object.assign(this.porques, o); },
   prova: function (p) { this.provas = this.provas.filter(function (x) { return x.id !== p.id; }); this.provas.push(p); },
   concurso: function (c) {
     var lista = [];
