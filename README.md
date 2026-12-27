@@ -7,6 +7,7 @@ Concursos atuais: **ANPD** (Cebraspe, 4 cargos) e **BNB** (FGV, 7 cargos), com 5
 ## Arquivos
 - `data/anpd.js`, `data/bnb.js`: conhecimentos básicos e dados do concurso
 - `data/anpd-especificos.js`, `data/bnb-especificos.js`: cargos e conhecimentos específicos
+- `data/porques-bnb.js`: por que cada alternativa errada está errada (A a E, vazio na correta)
 - `data/provas-bnb.js`: gabaritos oficiais das provas anteriores (os cadernos abrem no PDF original)
 - `data/bancas.js`: bancas e regra de pontuação
 - `assets/`: interface
@@ -37,7 +38,14 @@ Inclua um bloco em `data/bancas.js` com `id`, `nome`, `formato` (`"ce"` ou `"me"
 ## Reportar erro
 O botão “Reportar” abre uma issue no repositório definido em `assets/core.js` (`repo`).
 
+## Comentários
+Cada questão respondida tem comentários. Há dois tipos:
+- **neste aparelho**: ficam no navegador, visíveis aos cadastros daquele aparelho;
+- **públicos**: são issues abertas neste repositório com o título `Comentário [código da questão]`. O site lê essas issues e mostra a todos. Para ocultar um comentário, feche a issue.
+
 ## Cadastros e dados
+Cada cadastro pode ter vários cargos, de concursos diferentes, com um simulado em andamento por cargo.
+
 Cada cadastro guarda respostas, anotações, favoritas e simulados no navegador (localStorage). Não há servidor: para trocar de aparelho, use *seu nome, no topo → Baixar backup*. Login com sincronização entre aparelhos exige um backend (por exemplo Django, Supabase ou Firebase).
 
 ## Sobre o conteúdo
