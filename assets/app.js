@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var P = window.Portal, app = document.getElementById("app");
+  var P = window.Portal, ic = P.ui.ic, emblema = P.ui.emblema, app = document.getElementById("app");
 
   /* ---------- armazenamento (com reserva em memória) ---------- */
   var mem = {};
@@ -42,13 +42,13 @@
   function ativar(a) { var x = a.split("|"); S.ativo = a; S.cargo = S.cargo || {}; if (x[1]) S.cargo[x[0]] = x[1]; agora = null; salvar(); }
   function curto(a) { var x = a.split("|"), c = conc(x[0]), k = (c.cargos || []).filter(function (i) { return i.id === x[1]; })[0]; return c.sigla + (k ? ": " + k.nome.replace(/^Especialista Técnico: |^Cargo \d: /, "") : ""); }
   function barraFocos() {
-    return '<div class="focos" role="group" aria-label="Meus cargos">' + alvos().map(function (a) { var on = a === ativo(); return '<button type="button" data-act="foco" data-v="' + esc(a) + '" aria-pressed="' + on + '" class="' + (on ? "on" : "") + '">' + esc(curto(a)) + "</button>"; }).join("") + '<a href="#/cargos">Escolher cargos</a></div>';
+    return '<div class="focos" role="group" aria-label="Meus cargos">' + alvos().map(function (a) { var on = a === ativo(); return '<button type="button" data-act="foco" data-v="' + esc(a) + '" aria-pressed="' + on + '" class="' + (on ? "on" : "") + '">' + emblema(conc(a.split("|")[0]), "p") + "<span>" + esc(curto(a)) + "</span></button>"; }).join("") + '<a href="#/cargos">' + ic("mais") + 'Escolher cargos</a></div>';
   }
   function listaCargos(marc) {
-    return P.ordem.map(function (id) { var c = conc(id), b = P.bancas[c.banca] || {}; return '<fieldset><legend>' + esc(c.sigla) + ' <span class="sub">' + esc(b.nome || "") + "</span></legend>" + (c.cargos || [{ id: "", nome: c.cargo }]).map(function (k) { var v = id + "|" + k.id; return '<label class="marcar"><input type="checkbox" name="alvos" value="' + esc(v) + '"' + (marc.indexOf(v) >= 0 ? " checked" : "") + "><span>" + esc(k.nome.replace(/^Especialista Técnico: |^Cargo \d: /, "")) + "</span></label>"; }).join("") + "</fieldset>"; }).join("");
+    return P.ordem.map(function (id) { var c = conc(id), b = P.bancas[c.banca] || {}; return '<fieldset><legend>' + emblema(c, "p") + esc(c.sigla) + ' <span class="sub">' + esc(b.nome || "") + "</span></legend>" + (c.cargos || [{ id: "", nome: c.cargo }]).map(function (k) { var v = id + "|" + k.id; return '<label class="marcar"><input type="checkbox" name="alvos" value="' + esc(v) + '"' + (marc.indexOf(v) >= 0 ? " checked" : "") + "><span>" + esc(k.nome.replace(/^Especialista Técnico: |^Cargo \d: /, "")) + "</span></label>"; }).join("") + "</fieldset>"; }).join("");
   }
   function vCargos() {
-    return '<h1>Meus cargos</h1><p>Marque quantos quiser, inclusive de concursos diferentes. Cada um tem a própria folha e os próprios simulados.</p><form class="card" data-form="cargos">' + listaCargos(alvos()) + '<button class="btn p larg" type="submit">Salvar cargos</button></form>';
+    return voltar("/", "Início") + '<h1>Meus cargos</h1><p>Marque quantos quiser, inclusive de concursos diferentes. Cada um tem a própria folha e os próprios simulados.</p><form class="card" data-form="cargos">' + listaCargos(alvos()) + '<button class="btn p larg" type="submit">Salvar cargos</button></form>';
   }
   function andamento() {
     var ks = Object.keys(sims).filter(function (k) { return sims[k] && conc(sims[k].c); });
@@ -65,7 +65,7 @@
   function folha(c, extra) {
     return LEG + '<div class="folha">' + discs(c).map(function (d) {
       var l = c.lista.filter(function (q) { return q.d === d.id; }), s = stats(l);
-      return '<a class="disc" href="#/q?c=' + c.id + "&d=" + d.id + (extra || "") + '"><div class="linha entre"><b>' + esc(d.nome) + '</b><span class="sub">' + s.resp + " de " + s.tot + (s.resp ? ", " + pct(s.ok, s.resp) + "% certas" : "") + "</span></div>" + bolinhas(l) + "</a>";
+      return '<a class="disc" href="#/q?c=' + c.id + "&d=" + d.id + (extra || "") + '"><div class="linha entre"><b>' + esc(d.nome) + '</b><span class="sub">' + s.resp + " de " + s.tot + " resolvidas" + (s.resp ? ", " + pct(s.ok, s.resp) + "% certas" : "") + "</span></div>" + bolinhas(l) + "</a>";
     }).join("") + "</div>";
   }
 
@@ -89,19 +89,12 @@
   function rota() { var h = location.hash.replace(/^#/, "") || "/", i = h.indexOf("?"); return { path: i < 0 ? h : h.slice(0, i), q: new URLSearchParams(i < 0 ? "" : h.slice(i + 1)) }; }
 
   /* ---------- navegação ---------- */
-  var IC = {
-    home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-    q: '<path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
-    sim: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
-    des: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-    prova: '<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 13l2 2 4-4"/>',
-    mais: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
-  };
-  var NAV = [["/", "Início", "home"], ["/q", "Questões", "q"], ["/sim", "Simulado", "sim"], ["/provas", "Provas", "prova"], ["/desempenho", "Evolução", "des"]];
+  var NAV = [["/", "Início", "inicio"], ["/q", "Questões", "questoes"], ["/sim", "Simulado", "simulado"], ["/provas", "Provas", "provas"], ["/desempenho", "Evolução", "evolucao"]];
+  function voltar(h, t) { return '<a class="voltar" href="#' + h + '">' + ic("voltar") + t + "</a>"; }
   function nav(path) {
     var on = function (p) { return p === "/" ? (path === "/" || path.indexOf("/c/") === 0) : path.indexOf(p) === 0; };
     document.getElementById("tabs").innerHTML = NAV.map(function (n) {
-      return '<a href="#' + n[0] + '" class="' + (on(n[0]) ? "on" : "") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n[2]] + "</svg>" + n[1] + "</a>";
+      return '<a href="#' + n[0] + '" class="' + (on(n[0]) ? "on" : "") + '"' + (on(n[0]) ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>";
     }).join("");
     document.getElementById("navTopo").innerHTML = NAV.map(function (n) { return '<a href="#' + n[0] + '" class="' + (on(n[0]) ? "on" : "") + '">' + n[1] + "</a>"; }).join("");
     var p = perfil(), b = document.getElementById("perfilBtn");
@@ -112,9 +105,9 @@
   /* ---------- por que a resposta é essa ---------- */
   function porque(q) {
     var w = P.porques[q.id], t = esc(q.c || "Sem explicação cadastrada.");
-    if (q.tipo === "ce") return "<h4>Por que o item está " + (q.g === "C" ? "certo" : "errado") + "</h4><p>" + t + "</p>";
-    if (!w) return "<h4>Como chegar à letra " + "ABCDE"[q.g] + "</h4><p>" + t + "</p>";
-    return "<h4>Por que é a letra " + "ABCDE"[q.g] + "</h4><p>" + t + '</p><h4>Por que não são as outras</h4><ul class="pqs">' + w.map(function (x, i) { return x ? "<li><b>" + "ABCDE"[i] + "</b><span>" + esc(x) + "</span></li>" : ""; }).join("") + "</ul>";
+    if (q.tipo === "ce") return "<div><h4>" + ic(q.g === "C" ? "certo" : "errado") + "Por que o item está " + (q.g === "C" ? "certo" : "errado") + "</h4><p>" + t + "</p></div>";
+    if (!w) return "<div><h4>" + ic("certo") + "Como chegar à letra " + "ABCDE"[q.g] + "</h4><p>" + t + "</p></div>";
+    return "<div><h4>" + ic("certo") + "Por que é a letra " + "ABCDE"[q.g] + "</h4><p>" + t + "</p></div><div><h4>" + ic("errado") + 'Por que não são as outras</h4><ul class="pqs">' + w.map(function (x, i) { return x ? "<li><b>" + "ABCDE"[i] + "</b><span>" + esc(x) + "</span></li>" : ""; }).join("") + "</ul></div>";
   }
 
   /* ---------- comentários ----------
@@ -129,18 +122,18 @@
   function publicos(qid) { return (pub || []).filter(function (x) { return x.q === qid; }); }
   function comentLista(q) {
     var a = doAparelho(q.id), b = publicos(q.id), h = "";
-    a.forEach(function (c) { h += '<li><div class="linha entre"><b>' + esc(c.n) + '</b><span class="sub">' + data(c.ts) + ", neste aparelho</span></div><p>" + esc(c.t) + "</p>" + (c.meu ? '<button type="button" class="btn peq fant perigo" data-act="cdel" data-i="' + c.i + '">Apagar</button>' : "") + "</li>"; });
+    a.forEach(function (c) { h += '<li><div class="linha entre"><b>' + esc(c.n) + '</b><span class="sub">' + data(c.ts) + ", neste aparelho</span></div><p>" + esc(c.t) + "</p>" + (c.meu ? '<button type="button" class="btn peq fant perigo" data-act="cdel" data-i="' + c.i + '">' + ic("apagar") + 'Apagar</button>' : "") + "</li>"; });
     b.forEach(function (c) { h += '<li><div class="linha entre"><b>' + esc(c.n) + '</b><span class="sub">' + data(c.ts) + ", público</span></div><p>" + esc(c.t) + '</p><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (c.resp ? c.resp + (c.resp === 1 ? " resposta" : " respostas") : "Responder") + " no GitHub</a></li>"; });
     return (h ? '<ul class="lst">' + h + "</ul>" : "<p>Ninguém comentou ainda. Conte como você pensou a questão.</p>") + (pubErro ? '<p class="sub">Não foi possível carregar os comentários públicos agora.</p>' : "");
   }
   function comentRot(q) { var n = doAparelho(q.id).length + publicos(q.id).length; return "Comentários" + (n ? " (" + n + ")" : ""); }
   function comentHtml(q) {
-    return '<details class="cmt"><summary>' + comentRot(q) + '</summary><div class="clista">' + comentLista(q) + '</div><label class="campo"><span>Seu comentário</span><textarea class="ctxt" maxlength="1500"></textarea></label>' +
+    return '<details class="cmt dobra"><summary>' + ic("comentario") + "<span>" + comentRot(q) + '</span></summary><div class="clista">' + comentLista(q) + '</div><label class="campo"><span>Seu comentário</span><textarea class="ctxt" maxlength="1500"></textarea></label>' +
       '<div class="grade g2"><button type="button" class="btn p" data-act="csalva">Comentar neste aparelho</button>' + (P.config.repo ? '<button type="button" class="btn" data-act="cpub">Publicar para todos</button>' : "") + "</div>" +
-      (P.config.repo ? '<p class="sub" style="margin-top:8px">Publicar exige conta no GitHub, e o comentário aparece com o seu nome de usuário de lá.</p>' : "") + "</details>";
+      (P.config.repo ? '<p class="sub mt">Publicar exige conta no GitHub, e o comentário aparece com o seu nome de usuário de lá.</p>' : "") + "</details>";
   }
   function comentAtualiza() {
-    document.querySelectorAll(".q").forEach(function (el) { var d = el.querySelector(".cmt"), q = d && achar(el.getAttribute("data-qid")); if (!q) return; d.querySelector("summary").textContent = comentRot(q); d.querySelector(".clista").innerHTML = comentLista(q); });
+    document.querySelectorAll(".q").forEach(function (el) { var d = el.querySelector(".cmt"), q = d && achar(el.getAttribute("data-qid")); if (!q) return; d.querySelector("summary span").textContent = comentRot(q); d.querySelector(".clista").innerHTML = comentLista(q); });
   }
   function carregaPublicos() {
     if (!P.config.repo || !window.fetch) return;
@@ -173,30 +166,30 @@
       '<div class="cab"><div class="chips">' + (o.n ? '<span class="chip m">' + o.n + "</span>" : "") +
       '<span class="chip m">' + esc(c.sigla) + '</span><span class="chip">' + esc(nomeDisc(c, q.d)) + "</span>" + (q.t ? '<span class="chip">' + esc(q.t) + "</span>" : "") +
       '<span class="chip">' + esc(q.fonte || "Inédita, estilo " + b.nome) + "</span></div>" +
-      '<button type="button" class="estrela' + (S.fav[q.id] ? " on" : "") + '" data-act="fav" aria-label="Favoritar" aria-pressed="' + !!S.fav[q.id] + '">' + (S.fav[q.id] ? "★" : "☆") + "</button></div>" +
+      '<button type="button" class="estrela' + (S.fav[q.id] ? " on" : "") + '" data-act="fav" aria-label="Favoritar" aria-pressed="' + !!S.fav[q.id] + '">' + ic("estrela") + "</button></div>" +
       '<p class="enun">' + esc(q.e) + "</p>" +
       '<div class="ops ' + q.tipo + '">' + ops + "</div>";
     if (o.sim) {
       h += '<div class="qact"><button type="button" class="btn peq fant" data-act="simlimpar"' + (r === undefined || r === null ? " disabled" : "") + ">Deixar em branco</button></div>";
     } else if (mostra) {
-      h += '<div class="fb ' + (branco ? "br" : ok ? "ok" : "bad") + '">' + (branco ? "Você deixou em branco." : ok ? "Você acertou." : "Você errou.") + " Gabarito: " + gabTxt(q) + ".</div>" +
-        '<div class="coment">' + (q.ref ? "<h4>Legislação</h4><p>" + esc(q.ref) + "</p>" : "") + porque(q) +
-        (q.m ? '<div class="mac"><h4>Macete</h4><p>' + esc(q.m) + "</p></div>" : "") + "</div>" + comentHtml(q) +
-        '<details class="nota"' + (S.notas[q.id] ? " open" : "") + "><summary>Minha anotação</summary><textarea data-nota placeholder=\"Escreva o que você quer lembrar sobre esta questão\">" + esc(S.notas[q.id] || "") + "</textarea></details>" +
-        '<div class="qact">' + (o.rev ? "" : '<button type="button" class="btn peq fant" data-act="refazer">Refazer</button>') +
-        '<button type="button" class="btn peq fant perigo" data-act="reportar">' + (S.flags[q.id] ? "Editar erro reportado" : "Achou um erro? Reportar") + "</button></div>";
+      h += '<div class="fb ' + (branco ? "br" : ok ? "ok" : "bad") + '">' + ic(branco ? "branco" : ok ? "certo" : "errado") + "<span>" + (branco ? "Você deixou em branco." : ok ? "Você acertou." : "Você errou.") + " Gabarito: " + gabTxt(q) + ".</span></div>" +
+        '<div class="coment">' + (q.ref ? "<div><h4>" + ic("lei") + "Legislação</h4><p>" + esc(q.ref) + "</p></div>" : "") + porque(q) +
+        (q.m ? '<div class="mac"><h4>' + ic("ideia") + 'Macete</h4><p>' + esc(q.m) + "</p></div>" : "") + "</div>" + comentHtml(q) +
+        '<details class="nota dobra"' + (S.notas[q.id] ? " open" : "") + "><summary>" + ic("lapis") + "<span>Minha anotação</span></summary><textarea aria-label=\"Minha anotação\" data-nota placeholder=\"Escreva o que você quer lembrar sobre esta questão\">" + esc(S.notas[q.id] || "") + "</textarea></details>" +
+        '<div class="qact">' + (o.rev ? "" : '<button type="button" class="btn peq fant" data-act="refazer">' + ic("refazer") + 'Refazer</button>') +
+        '<button type="button" class="btn peq fant perigo" data-act="reportar">' + ic("alerta") + (S.flags[q.id] ? "Editar erro reportado" : "Reportar erro") + "</button></div>";
     }
     return h + "</article>";
   }
 
   /* ---------- telas ---------- */
   function vCadastro(novo) {
-    return "<h1>" + (novo ? "Novo cadastro" : "Treine para a prova do seu cargo") + '</h1><p>Questões comentadas, simulados com a regra da banca e provas anteriores do Banco do Nordeste. O cadastro guarda a sua evolução.</p>' +
+    return (novo ? voltar("/mais", "Cadastro e ajustes") + "<h1>Novo cadastro</h1>" : '<div class="capa">' + P.ui.simbolo("gigante") + "<h1>Treine para a prova do seu cargo</h1><p>Questões comentadas, simulados com a regra da banca e provas anteriores do Banco do Nordeste.</p></div><h2>Crie seu cadastro</h2>") +
       '<form class="card" data-form="cadastro"><label class="campo"><span>Seu nome</span><input type="text" name="nome" required maxlength="40" autocomplete="name"></label>' +
       '<label class="campo"><span>E-mail (opcional)</span><input type="email" name="email" maxlength="80" autocomplete="email"></label>' +
-      '<p style="font-weight:700;margin-bottom:2px">Para quais cargos você vai estudar?</p><p class="sub">Marque um ou mais, de qualquer concurso.</p>' + listaCargos([]) +
+      '<h3>Para quais cargos você vai estudar?</h3><p class="sub">Marque um ou mais, de qualquer concurso.</p>' + listaCargos([]) +
       '<button class="btn p larg" type="submit">Criar cadastro</button>' + (novo ? '<a class="btn fant larg" href="#/mais">Cancelar</a>' : "") +
-      '<p class="sub" style="margin:12px 0 0">Os dados ficam neste aparelho, sem senha. Para levar o progresso a outro aparelho, use o backup.</p></form>';
+      '<p class="sub mt">Os dados ficam neste aparelho, sem senha. Para levar o progresso a outro aparelho, use o backup.</p></form>';
   }
 
   var agora = null;
@@ -207,23 +200,23 @@
     var q = agora && achar(agora);
     if (!q || l.indexOf(q) < 0) { var novas = l.filter(function (x) { return !S.resp[x.id]; }), er = l.filter(function (x) { return S.resp[x.id] && !S.resp[x.id].ok; }); q = embaralhar(novas.length ? novas : er.length ? er : l)[0]; agora = q && q.id; }
     h += "<h1>" + esc(perfil().nome.split(" ")[0]) + ', responda esta agora</h1>' + (q ? qCard(q) : "") +
-      '<div class="grade g2"><button type="button" class="btn p" data-act="proxima">Outra questão</button><a class="btn" href="#/sim?c=' + cid + '">Fazer simulado</a></div>';
+      '<div class="grade g2"><button type="button" class="btn p" data-act="proxima">' + ic("trocar") + 'Outra questão</button><a class="btn" href="#/sim?c=' + cid + '">Fazer simulado</a></div>';
     h += '<h2 class="secao">Sua folha: ' + esc(curto(ativo())) + "</h2>" + folha(c);
     var er2 = l.filter(function (x) { return S.resp[x.id] && !S.resp[x.id].ok; }).length;
     if (er2) h += '<a class="btn larg" href="#/q?c=' + cid + '&s=erradas">Rever ' + er2 + (er2 === 1 ? " questão que errei" : " questões que errei") + "</a>";
     h += '<h2 class="secao">Concursos</h2><div class="card"><ul class="lst">' + P.ordem.map(function (id) {
       var x = conc(id), st = stats(x.lista), b = P.bancas[x.banca] || { nome: x.banca };
-      return '<li><a href="#/c/' + id + '"><b>' + esc(x.nome) + '</b></a><div class="sub">' + esc(b.nome) + ". " + esc(x.situacao || "") + "</div><div class=\"sub\">" + st.tot + " questões" + (x.cargos ? ", " + x.cargos.length + " cargos" : "") + "</div></li>";
-    }).join("") + '<li><a href="#/mais">Adicionar concurso, banca ou prova</a></li></ul></div>';
+      return '<li><a class="item" href="#/c/' + id + '">' + emblema(x) + "<span><b>" + esc(x.nome) + '</b><span class="sub">' + esc(b.nome) + ". " + st.tot + " questões" + (x.cargos ? ", " + x.cargos.length + " cargos" : "") + "<br>" + esc(x.situacao || "") + "</span></span>" + ic("avancar") + "</a></li>";
+    }).join("") + '</ul></div><a class="btn larg" href="#/mais">' + ic("mais") + "Adicionar concurso, banca ou prova</a>";
     return h;
   }
 
   function vConcurso(id) {
     var c = conc(id); if (!c) return '<div class="vazio">Concurso não encontrado.</div>';
     var b = P.bancas[c.banca] || { nome: c.banca, estilo: "" }, k = cargoDe(id), ps = P.provas.filter(function (p) { return p.c === id; });
-    return "<h1>" + esc(c.nome) + '</h1><p class="sub">' + esc(b.nome) + ". " + esc(c.situacao || "") + "</p>" +
-      '<div class="card"><p>' + esc(c.resumo || "") + '</p><p style="margin:0">' + esc(b.estilo || "") + "</p></div>" + selCargo(c) + (k && k.vagas ? '<p class="sub">' + esc(k.vagas) + "</p>" : "") +
-      '<div class="grade g2" style="margin-bottom:20px"><a class="btn p" href="#/q?c=' + id + '&s=novas">Resolver questões</a><a class="btn" href="#/sim?c=' + id + '">Fazer simulado</a></div>' + folha(c) +
+    return voltar("/", "Início") + '<div class="item mb">' + emblema(c) + "<span><h1>" + esc(c.nome) + '</h1></span></div><p class="sub">' + esc(b.nome) + ". " + esc(c.situacao || "") + "</p>" +
+      '<div class="card"><p>' + esc(c.resumo || "") + '</p><p>' + esc(b.estilo || "") + "</p></div>" + selCargo(c) + (k && k.vagas ? '<p class="sub">' + esc(k.vagas) + "</p>" : "") +
+      '<div class="grade g2 mb"><a class="btn p" href="#/q?c=' + id + '&s=novas">Resolver questões</a><a class="btn" href="#/sim?c=' + id + '">Fazer simulado</a></div>' + folha(c) +
       '<h2 class="secao">Provas e edital</h2><div class="card">' + (ps.length ? '<p><a href="#/provas">' + ps.length + " cadernos já cadastrados com gabarito oficial</a></p>" : c.avisoProvas ? "<p>" + esc(c.avisoProvas) + "</p>" : "") + '<ul class="lst">' +
       (c.provas || []).filter(function (p) { return !ps.length || !p.ano || p.ano < 2014; }).concat(c.links || []).map(function (p) { return '<li><a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.titulo + (p.ano ? ", " + p.ano : "")) + "</a>" + (p.banca ? ' <span class="chip">' + esc(p.banca) + "</span>" : "") + "</li>"; }).join("") + "</ul></div>";
   }
@@ -245,8 +238,8 @@
     });
   }
   function listaHtml() {
-    var l = filtrar(), h = '<p class="sub" style="margin:4px 2px 12px">' + l.length + (l.length === 1 ? " questão" : " questões") + "</p>";
-    if (!l.length) return h + '<div class="card vazio">Nenhuma questão com esses filtros.</div>';
+    var l = filtrar(), h = '<p class="sub mb">' + l.length + (l.length === 1 ? " questão" : " questões") + "</p>";
+    if (!l.length) return h + '<div class="card vazio"><p>Nenhuma questão com esses filtros.</p><a class="btn" href="#/q">Limpar filtros</a></div>';
     h += l.slice(0, F.lim).map(function (q) { return qCard(q); }).join("");
     if (l.length > F.lim) h += '<button type="button" class="btn larg" data-act="maisq">Mostrar mais ' + Math.min(8, l.length - F.lim) + "</button>";
     return h;
@@ -257,11 +250,11 @@
     if (F.c && F.d && !discs(conc(F.c)).some(function (d) { return d.id === F.d; })) F.d = "";
     var c = conc(F.c);
     return "<h1>Banco de questões</h1>" +
-      '<div class="card filtros"><label class="campo" style="margin:0"><span>Concurso</span><select data-f="c"><option value="">Todos</option>' + P.ordem.map(function (id) { return '<option value="' + id + '"' + (F.c === id ? " selected" : "") + ">" + esc(conc(id).sigla) + "</option>"; }).join("") + "</select></label>" +
-      '<label class="campo" style="margin:0"><span>Disciplina</span><select data-f="d"' + (c ? "" : " disabled") + '><option value="">Todas</option>' + (c ? discs(c).map(function (d) { return '<option value="' + d.id + '"' + (F.d === d.id ? " selected" : "") + ">" + esc(d.nome) + "</option>"; }).join("") : "") + "</select></label>" +
-      '<label class="campo" style="margin:0"><span>Mostrar</span><select data-f="s">' + STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (F.s === s[0] ? " selected" : "") + ">" + s[1] + "</option>"; }).join("") + "</select></label>" +
+      '<div class="card filtros"><label class="campo"><span>Concurso</span><select data-f="c"><option value="">Todos</option>' + P.ordem.map(function (id) { return '<option value="' + id + '"' + (F.c === id ? " selected" : "") + ">" + esc(conc(id).sigla) + "</option>"; }).join("") + "</select></label>" +
+      '<label class="campo"><span>Disciplina</span><select data-f="d"' + (c ? "" : " disabled") + '><option value="">Todas</option>' + (c ? discs(c).map(function (d) { return '<option value="' + d.id + '"' + (F.d === d.id ? " selected" : "") + ">" + esc(d.nome) + "</option>"; }).join("") : "") + "</select></label>" +
+      '<label class="campo"><span>Mostrar</span><select data-f="s">' + STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (F.s === s[0] ? " selected" : "") + ">" + s[1] + "</option>"; }).join("") + "</select></label>" +
       (c && c.cargos ? '<div class="tot">' + selCargo(c) + "</div>" : "") +
-      '<label class="campo tot" style="margin:0"><span>Buscar por palavra, tópico ou lei</span><input type="search" data-f="b" placeholder="Ex.: crase, LGPD, 9.784"></label></div>' +
+      '<label class="campo tot"><span>Buscar por palavra, tópico ou lei</span><input type="search" data-f="b" placeholder="Ex.: crase, LGPD, 9.784"></label></div>' +
       '<div id="lista">' + listaHtml() + "</div>";
   }
 
@@ -286,11 +279,11 @@
     if (!sim) { var ks = Object.keys(sims); if (ks.length) sim = sims[sims[ativo()] ? ativo() : ks[0]]; }
     if (!sim) return '<div class="card vazio">Nenhum simulado em andamento.<br><br><a class="btn p" href="#/sim">Montar simulado</a></div>';
     var q = achar(sim.qids[sim.i]), feitas = sim.qids.filter(function (id) { return sim.r[id] !== undefined; }).length;
-    var h = '<div class="simtopo"><div class="linha entre"><div><b>Questão ' + (sim.i + 1) + " de " + sim.qids.length + '</b><div class="sub">' + feitas + ' respondidas</div></div><div class="relogio" id="relogio">' + (sim.fim ? "" : "Sem limite") + '</div></div><div class="barra"><i style="width:' + pct(sim.i + 1, sim.qids.length) + '%"></i></div></div>';
+    var h = '<div class="simtopo"><div class="linha entre"><div><b>Questão ' + (sim.i + 1) + " de " + sim.qids.length + '</b><div class="sub">' + feitas + (feitas === 1 ? " respondida" : " respondidas") + '</div></div><div class="relogio" id="relogio">' + (sim.fim ? "" : "Sem limite") + '</div></div><div class="barra"><i style="width:' + pct(sim.i + 1, sim.qids.length) + '%"></i></div></div>';
     h += q ? qCard(q, { sim: true, r: sim.r[q.id] }) : '<div class="card">Questão indisponível.</div>';
-    h += '<div class="grade g2"><button type="button" class="btn" data-act="simnav" data-i="' + (sim.i - 1) + '"' + (sim.i === 0 ? " disabled" : "") + '>Anterior</button><button type="button" class="btn p" data-act="simnav" data-i="' + (sim.i + 1) + '"' + (sim.i === sim.qids.length - 1 ? " disabled" : "") + ">Próxima</button></div>";
-    h += '<div class="card" style="margin-top:14px"><p class="sub">Mapa da prova</p><div class="mapa">' + sim.qids.map(function (id, i) { return '<button type="button" data-act="simnav" data-i="' + i + '" class="' + (sim.r[id] !== undefined ? "r" : "") + (i === sim.i ? " at" : "") + '">' + (i + 1) + "</button>"; }).join("") + "</div>" +
-      '<div id="fimBox" style="margin-top:14px"><button type="button" class="btn larg" data-act="simfim1">Finalizar simulado</button></div></div>';
+    h += '<div class="grade par"><button type="button" class="btn" data-act="simnav" data-i="' + (sim.i - 1) + '"' + (sim.i === 0 ? " disabled" : "") + '>Anterior</button><button type="button" class="btn p" data-act="simnav" data-i="' + (sim.i + 1) + '"' + (sim.i === sim.qids.length - 1 ? " disabled" : "") + ">Próxima</button></div>";
+    h += '<div class="card mt"><p class="sub">Mapa da prova</p><div class="mapa">' + sim.qids.map(function (id, i) { return '<button type="button" data-act="simnav" data-i="' + i + '" class="' + (sim.r[id] !== undefined ? "r" : "") + (i === sim.i ? " at" : "") + '">' + (i + 1) + "</button>"; }).join("") + "</div>" +
+      '<div id="fimBox" class="mt"><button type="button" class="btn larg" data-act="simfim1">Finalizar simulado</button></div></div>';
     return h;
   }
   function tique() {
@@ -327,11 +320,11 @@
     var r = S.simulados.filter(function (x) { return x.id === id; })[0]; if (!r) return '<div class="card vazio">Resultado não encontrado.</div>';
     var c = conc(r.c); if (!c) return '<div class="card vazio">O concurso deste simulado não está mais disponível.</div>';
     var b = P.bancas[c.banca] || {};
-    var h = '<h1>Resultado do simulado</h1><p class="sub">' + esc(c.sigla + (r.k ? ", " + r.k : "")) + ". " + data(r.ts) + ", em " + tempo(r.dur) + "</p>" +
+    var h = voltar("/desempenho", "Evolução") + '<h1>Resultado do simulado</h1><p class="sub">' + esc(c.sigla + (r.k ? ", " + r.k : "")) + ". " + data(r.ts) + ", em " + tempo(r.dur) + "</p>" +
       '<div class="card"><div class="linha entre"><div><div class="nota-g">' + (r.pen ? r.nota : pct(r.certos, r.n) + "%") + '</div><div class="sub">' + (r.pen ? "pontos líquidos de " + r.n + " possíveis" : r.certos + " de " + r.n + " questões") + "</div></div>" +
       (r.pen ? '<span class="chip m">' + pct(Math.max(0, r.nota), r.n) + "% da prova</span>" : "") + "</div>" +
       '<div class="tri"><div><b class="c-ok">' + r.certos + '</b><span>certas</span></div><div><b class="c-er">' + r.errados + "</b><span>erradas</span></div><div><b>" + r.branco + "</b><span>em branco</span></div></div>" +
-      (r.pen ? '<p class="sub" style="margin:12px 0 0">Na ' + esc(b.nome) + ", cada erro anula um acerto: " + r.certos + " − " + r.errados + " = " + r.nota + ".</p>" : "") + "</div>" +
+      (r.pen ? '<p class="sub mt">Na ' + esc(b.nome) + ", cada erro anula um acerto: " + r.certos + " − " + r.errados + " = " + r.nota + ".</p>" : "") + "</div>" +
       cortes(c, r) + '<h2 class="secao">Por disciplina</h2><div class="card">' + c.disciplinas.filter(function (d) { return r.disc[d.id]; }).map(function (d) {
         var x = r.disc[d.id], t = x.c + x.e + x.b;
         return '<div class="disc"><div class="linha entre"><b>' + esc(d.nome) + '</b><span class="sub">' + x.c + " certas, " + x.e + " erradas, " + x.b + ' em branco</span></div><div class="barra ok"><i style="width:' + pct(x.c, t) + '%"></i></div></div>';
@@ -352,11 +345,11 @@
     h += '<h2 class="secao">Simulados</h2><div class="card">' + (S.simulados.length ? '<ul class="lst">' + S.simulados.map(function (r) {
       var c = conc(r.c);
       return '<li><a href="#/sim/r/' + r.id + '"><b>' + esc((c ? c.sigla : r.c) + (r.k ? ", " + r.k : "")) + "</b>, " + data(r.ts) + '</a><div class="sub">' + (r.pen ? r.nota + " pontos líquidos de " + r.n : pct(r.certos, r.n) + "%, " + r.certos + " de " + r.n) + ". Tempo: " + tempo(r.dur) + "</div></li>";
-    }).join("") + "</ul>" : '<p style="margin:0">Nenhum simulado ainda. <a href="#/sim">Fazer o primeiro</a></p>') + "</div>";
+    }).join("") + "</ul>" : '<p>Nenhum simulado ainda. <a href="#/sim">Fazer o primeiro</a></p>') + "</div>";
     var pf = P.provas.filter(function (p) { return S.provas[p.id] && S.provas[p.id].fim; });
     if (pf.length) h += '<h2 class="secao">Provas anteriores</h2><div class="card"><ul class="lst">' + pf.map(function (p) { var z = notaProva(p); return '<li><a href="#/provas/' + p.id + '">' + esc(p.titulo + ", " + p.ano) + '</a><div class="sub">' + z.txt + "</div></li>"; }).join("") + "</ul></div>";
     var fl = Object.keys(S.flags);
-    if (fl.length) h += '<h2 class="secao">Erros que você reportou</h2><div class="card"><ul class="lst">' + fl.map(function (id) { return "<li><b>" + esc(id) + '</b><div class="sub">' + esc(S.flags[id]) + "</div></li>"; }).join("") + '</ul><button type="button" class="btn peq" data-act="copiarflags" style="margin-top:10px">Copiar lista</button></div>';
+    if (fl.length) h += '<h2 class="secao">Erros que você reportou</h2><div class="card"><ul class="lst">' + fl.map(function (id) { return "<li><b>" + esc(id) + '</b><div class="sub">' + esc(S.flags[id]) + "</div></li>"; }).join("") + '</ul><button type="button" class="btn peq" data-act="copiarflags" class="mt">Copiar lista</button></div>';
     return h;
   }
 
@@ -379,7 +372,7 @@
     var anos = {}; P.provas.forEach(function (p) { (anos[p.ano] = anos[p.ano] || []).push(p); });
     h += '<div class="card"><ul class="lst">' + Object.keys(anos).sort(function (a, b) { return b - a; }).map(function (a) { return anos[a].map(function (p) {
       var s = S.provas[p.id], m = s ? Object.keys(s.r || {}).length : 0, c = conc(p.c);
-      return '<li><a href="#/provas/' + p.id + '"><b>' + esc(p.titulo) + '</b></a><div class="sub">' + esc((c ? c.sigla + " " : "") + p.ano + ", " + p.banca) + ". " + p.gab.length + " questões" + (s && s.fim ? ". " + notaProva(p).txt : m ? ". " + m + " marcadas" : "") + "</div></li>"; }).join(""); }).join("") + "</ul></div>";
+      return '<li><a class="item" href="#/provas/' + p.id + '"><span class="ano' + (s && s.fim ? " feito" : "") + '">' + p.ano + "</span><span><b>" + esc(p.titulo) + '</b><span class="sub">' + esc((c ? c.sigla + ", " : "") + p.banca) + ". " + p.gab.length + " questões" + (s && s.fim ? "<br>" + notaProva(p).txt : m ? "<br>" + m + " marcadas" : "") + "</span></span>" + ic("avancar") + "</a></li>"; }).join(""); }).join("") + "</ul></div>";
     var c = conc("bnb-2027"), v = c ? c.provas.filter(function (p) { return !p.ano || p.ano < 2014; }) : [];
     if (v.length) h += '<h2 class="secao">Outras provas do BNB</h2><p>Estas ainda não têm gabarito no portal. Baixe no acervo e cadastre abaixo.</p><div class="card"><ul class="lst">' + v.map(function (p) { return '<li><a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.titulo + (p.ano ? ", " + p.ano : "")) + '</a> <span class="chip">' + esc(p.banca) + "</span></li>"; }).join("") + "</ul></div>";
     h += '<h2 class="secao">Cadastrar uma prova</h2><form class="card" data-form="prova"><label class="campo"><span>Nome da prova</span><input type="text" name="titulo" required maxlength="80"></label><div class="grade g2"><label class="campo"><span>Banca</span><input type="text" name="banca" required maxlength="40"></label><label class="campo"><span>Ano</span><input type="number" name="ano" min="1980" max="2100" required></label></div>' +
@@ -396,12 +389,12 @@
   }
   function vCaderno(id) {
     var p = prova(id); if (!p) return '<div class="card vazio">Prova não encontrada.</div>';
-    var s = S.provas[id] || { r: {} }, h = "<h1>" + esc(p.titulo) + '</h1><p class="sub">' + esc(p.banca + ", " + p.ano) + ". " + p.gab.length + " questões." + (p.obs ? " " + esc(p.obs) : "") + (p.penalidade ? " Cada erro anula um acerto." : "") + "</p>";
-    h += '<div class="grade g2" style="margin-bottom:16px">' + (p.pdf ? '<a class="btn p" href="' + esc(p.pdf) + '" target="_blank" rel="noopener">Abrir caderno (PDF)</a>' : "") + (p.gabUrl ? '<a class="btn" href="' + esc(p.gabUrl) + '" target="_blank" rel="noopener">Gabarito oficial (PDF)</a>' : "") + "</div>";
+    var s = S.provas[id] || { r: {} }, h = voltar("/provas", "Provas") + "<h1>" + esc(p.titulo) + '</h1><p class="sub">' + esc(p.banca + ", " + p.ano) + ". " + p.gab.length + " questões." + (p.obs ? " " + esc(p.obs) : "") + (p.penalidade ? " Cada erro anula um acerto." : "") + "</p>";
+    h += '<div class="grade g2 mb">' + (p.pdf ? '<a class="btn p" href="' + esc(p.pdf) + '" target="_blank" rel="noopener">' + ic("abrir") + 'Abrir caderno (PDF)</a>' : "") + (p.gabUrl ? '<a class="btn" href="' + esc(p.gabUrl) + '" target="_blank" rel="noopener">' + ic("abrir") + 'Gabarito oficial (PDF)</a>' : "") + "</div>";
     if (s.fim) {
       var z = notaProva(p);
-      h += '<div class="card"><div class="nota-g">' + z.pts + '</div><div class="sub">' + (p.penalidade ? "pontos líquidos" : "pontos") + " de " + z.max + (z.x ? ". Questões anuladas ficam fora da conta." : "") + '</div><div class="tri"><div><b class="c-ok">' + z.c + '</b><span>certas</span></div><div><b class="c-er">' + z.e + "</b><span>erradas</span></div><div><b>" + z.b + '</b><span>em branco</span></div></div><ul class="lst" style="margin-top:16px">' +
-        Object.keys(z.sec).map(function (k) { return '<li class="linha entre"><span>' + esc(k) + "</span><b>" + z.sec[k].c + " de " + z.sec[k].n + "</b></li>"; }).join("") + '</ul><button type="button" class="btn larg" data-act="provarefaz" data-id="' + id + '" style="margin-top:12px">Refazer a prova</button></div>';
+      h += '<div class="card"><div class="nota-g">' + z.pts + '</div><div class="sub">' + (p.penalidade ? "pontos líquidos" : "pontos") + " de " + z.max + (z.x ? ". Questões anuladas ficam fora da conta." : "") + '</div><div class="tri"><div><b class="c-ok">' + z.c + '</b><span>certas</span></div><div><b class="c-er">' + z.e + "</b><span>erradas</span></div><div><b>" + z.b + '</b><span>em branco</span></div></div><ul class="lst mt">' +
+        Object.keys(z.sec).map(function (k) { return '<li class="linha entre"><span>' + esc(k) + "</span><b>" + z.sec[k].c + " de " + z.sec[k].n + "</b></li>"; }).join("") + '</ul><button type="button" class="btn larg" data-act="provarefaz" data-id="' + id + '" class="mt">Refazer a prova</button></div>';
     }
     p.secoes.forEach(function (sc) { h += '<h2 class="secao">' + esc(sc[2]) + '</h2><div class="folha">'; for (var n = sc[0]; n <= sc[1]; n++) h += pq(p, n); h += "</div>"; });
     if (!s.fim) h += '<div class="barrafixa linha entre"><span id="nmarc">' + Object.keys(s.r || {}).length + " de " + p.gab.length + ' marcadas</span><button type="button" class="btn p peq" data-act="corrige" data-id="' + id + '">Corrigir prova</button></div>';
@@ -411,20 +404,20 @@
 
   function vMais() {
     var imp = LS.get("portal.importados", []).map(function (c) { return c.id; });
-    var h = "<h1>Cadastro e ajustes</h1>";
+    var h = voltar("/", "Início") + "<h1>Cadastro e ajustes</h1>";
     h += '<a class="btn larg" href="#/cargos">Meus concursos e cargos</a><h2 class="secao">Cadastros neste aparelho</h2><div class="card"><ul class="lst">' + perfis.map(function (p) {
       var d = p.id === atual ? S : Object.assign(vazio(), LS.get("portal.dados." + p.id, {})), n = Object.keys(d.resp).length;
-      return '<li><div class="linha entre"><div class="linha"><span class="avatar">' + esc(p.nome.trim().charAt(0).toUpperCase()) + "</span><div><b>" + esc(p.nome) + "</b>" + (p.id === atual ? ' <span class="chip m">em uso</span>' : "") + '<div class="sub">' + n + " questões resolvidas" + (p.email ? ", " + esc(p.email) : "") + "</div></div></div>" +
+      return '<li><div class="linha entre"><div class="linha"><span class="avatar">' + esc(p.nome.trim().charAt(0).toUpperCase()) + "</span><div><b>" + esc(p.nome) + "</b>" + (p.id === atual ? ' <span class="chip m">em uso</span>' : "") + '<div class="sub">' + n + (n === 1 ? " questão resolvida" : " questões resolvidas") + (p.email ? ", " + esc(p.email) : "") + "</div></div></div>" +
         '<div class="linha">' + (p.id === atual ? "" : '<button type="button" class="btn peq" data-act="usar" data-id="' + p.id + '">Usar</button>') + '<button type="button" class="btn peq fant perigo" data-act="excluir" data-id="' + p.id + '">Excluir</button></div></div></li>';
-    }).join("") + '</ul><div class="grade g2" style="margin-top:12px"><a class="btn" href="#/cadastro">Novo cadastro</a><button type="button" class="btn" data-act="backup">Baixar backup do meu progresso</button></div>' +
-      '<label class="btn larg" style="margin-top:10px">Restaurar backup<input type="file" accept=".json,application/json" data-arq="backup" hidden></label>' +
-      '<p class="sub" style="margin:12px 0 0">Cada cadastro guarda as próprias respostas, anotações, favoritas e simulados. Os dados ficam neste navegador: use o backup para trocar de aparelho.</p></div>';
+    }).join("") + '</ul><div class="grade g2 mt"><a class="btn" href="#/cadastro">' + ic("mais") + 'Novo cadastro</a><button type="button" class="btn" data-act="backup">' + ic("baixar") + 'Baixar meu backup</button></div>' +
+      '<label class="btn larg mt">' + ic("enviar") + 'Restaurar backup<input type="file" accept=".json,application/json" data-arq="backup" hidden></label>' +
+      '<p class="sub mt">Cada cadastro guarda as próprias respostas, anotações, favoritas e simulados. Os dados ficam neste navegador: use o backup para trocar de aparelho.</p></div>';
     h += '<h2 class="secao">Adicionar concurso ou questões</h2><div class="card"><p>Para corrigir uma prova antiga, use <a href="#/provas">Provas</a>.</p><p>Importe um arquivo <code>.json</code> com um concurso novo (ou uma versão maior de um já existente). Serve também para carregar provas anteriores que você digitou.</p>' +
-      '<div class="grade g2"><label class="btn p">Importar arquivo<input type="file" accept=".json,application/json" data-arq="concurso" hidden></label><button type="button" class="btn" data-act="modelo">Baixar modelo</button></div>' +
-      (imp.length ? '<ul class="lst" style="margin-top:12px">' + imp.map(function (id) { return '<li class="linha entre"><span><b>' + esc(conc(id) ? conc(id).sigla : id) + '</b> <span class="sub">importado</span></span><button type="button" class="btn peq fant perigo" data-act="rmimp" data-id="' + esc(id) + '">Remover</button></li>'; }).join("") + "</ul>" : "") +
-      '<p class="sub" style="margin:12px 0 0">Para deixar um concurso fixo no portal, para todo mundo, crie um arquivo na pasta <code>data</code> do repositório (copie <code>anpd.js</code> ou <code>bnb.js</code>) e inclua uma linha no <code>index.html</code>. O passo a passo está no README.</p></div>';
+      '<div class="grade g2"><label class="btn p">' + ic("enviar") + 'Importar arquivo<input type="file" accept=".json,application/json" data-arq="concurso" hidden></label><button type="button" class="btn" data-act="modelo">' + ic("baixar") + 'Baixar modelo</button></div>' +
+      (imp.length ? '<ul class="lst mt">' + imp.map(function (id) { return '<li class="linha entre"><span><b>' + esc(conc(id) ? conc(id).sigla : id) + '</b> <span class="sub">importado</span></span><button type="button" class="btn peq fant perigo" data-act="rmimp" data-id="' + esc(id) + '">Remover</button></li>'; }).join("") + "</ul>" : "") +
+      '<p class="sub mt">Para deixar um concurso fixo no portal, para todo mundo, crie um arquivo na pasta <code>data</code> do repositório (copie <code>anpd.js</code> ou <code>bnb.js</code>) e inclua uma linha no <code>index.html</code>. O passo a passo está no README.</p></div>';
     h += '<h2 class="secao">Bancas cadastradas</h2><div class="card"><ul class="lst">' + Object.keys(P.bancas).map(function (k) { var b = P.bancas[k]; return "<li><b>" + esc(b.nome) + '</b> <span class="chip">' + (b.formato === "ce" ? "Certo ou errado" : "Múltipla escolha") + '</span><div class="sub">' + esc(b.estilo || "") + "</div></li>"; }).join("") + "</ul></div>";
-    h += '<h2 class="secao">Aparência</h2><div class="card"><button type="button" class="btn larg" data-act="tema">Alternar tema claro / escuro</button></div>';
+    h += '<h2 class="secao">Aparência</h2><div class="card"><button type="button" class="btn larg" data-act="tema">' + ic("lua") + 'Trocar entre claro e escuro</button></div>';
     h += '<div class="aviso"><b>Sobre as questões.</b> São inéditas, escritas com IA no estilo de cada banca, a partir dos editais e da legislação, e ainda sem revisão de professor. As provas oficiais abrem nos PDFs originais. Leis mudam; se algo parecer errado, use “Reportar” na questão e confira o texto oficial.</div>';
     return h;
   }
@@ -449,10 +442,11 @@
     else if (p === "/cadastro") h = vCadastro(true);
     else h = vHome();
     nav(p); app.innerHTML = h;
+    var tt1 = app.querySelector("h1"); document.title = (p === "/" ? "Início" : tt1 ? tt1.textContent : "Início") + " | Aprova";
     if (p === "/sim/prova" && sim && sim.fim) { tique(); relogio = setInterval(tique, 1000); }
   }
   var ultima = "";
-  window.addEventListener("hashchange", function () { var p = rota().path; render(); if (p !== ultima) window.scrollTo(0, 0); ultima = p; });
+  window.addEventListener("hashchange", function () { var p = rota().path; render(); if (p !== ultima) { window.scrollTo(0, 0); app.focus({ preventScroll: true }); } ultima = p; });
 
   /* ---------- ações ---------- */
   function trocaCard(el, q, o) { var t = document.createElement("div"); t.innerHTML = qCard(q, o); el.replaceWith(t.firstChild); }
@@ -497,7 +491,7 @@
     } else if (act === "refazer" && q) { delete S.resp[q.id]; salvar(); trocaCard(card, q); }
     else if (act === "fav" && q) {
       if (S.fav[q.id]) delete S.fav[q.id]; else S.fav[q.id] = 1; salvar();
-      b.classList.toggle("on", !!S.fav[q.id]); b.textContent = S.fav[q.id] ? "★" : "☆"; b.setAttribute("aria-pressed", !!S.fav[q.id]);
+      b.classList.toggle("on", !!S.fav[q.id]); b.setAttribute("aria-pressed", !!S.fav[q.id]);
     } else if (act === "reportar" && q) reportar(q);
     else if (act === "proxima") { agora = null; render(); window.scrollTo(0, 0); }
     else if (act === "marca") {
