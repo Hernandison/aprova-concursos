@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia visual do Aprova</title><meta name="robots" content="noindex">
+<link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/sistema.css?v=4">
+<style>/* só a diagramação deste catálogo */
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--e3)}
+.gl figure{margin:0}.gl figcaption{font-size:var(--l1);color:var(--texto2);margin-top:var(--e1);overflow-wrap:anywhere}
+.am{height:64px;border-radius:var(--canto);border:var(--t1) solid var(--linha)}
+.lg{display:grid;place-items:center;min-height:130px;padding:var(--e4);border-radius:var(--canto-g);border:var(--t1) solid var(--linha);background:#fff}.lg img{max-width:100%;height:64px}.lg.az{background:#1e34b8}
+.md{height:16px;background:var(--marca)}</style>
+</head>
+<body>
+<header class="topo"><a class="marca" href="./" id="mk"></a><button class="perfil-btn" type="button" id="tema">Claro ou escuro</button></header>
+<main id="app">
+<h1>Guia visual do Aprova</h1>
+<p>Este catálogo usa o mesmo CSS do portal. Para criar uma tela nova, combine as peças daqui e use só os valores do bloco <code>:root</code> de <code>assets/sistema.css</code>.</p>
+<h2 class="secao">Marca</h2>
+<p>O “A” de Aprova com a barra trocada pela bolinha marcada da folha de respostas.</p>
+<div class="gl"><figure><div class="lg"><img src="assets/logo.svg" alt="Aprova"></div><figcaption>logo.svg, em fundo claro</figcaption></figure><figure><div class="lg az"><img src="assets/logo-branca.svg" alt="Aprova"></div><figcaption>logo-branca.svg, em fundo azul</figcaption></figure><figure><div class="lg"><img src="assets/simbolo.svg" alt="Símbolo"></div><figcaption>simbolo.svg, quando o nome já aparece</figcaption></figure><figure><div class="lg"><img src="assets/icone.svg" alt="Ícone"></div><figcaption>icone.svg, aplicativo e aba</figcaption></figure></div>
+<p class="mt">Deixe em volta um respiro igual à altura da bolinha. Tamanho mínimo do símbolo: 20 px. Não mude as cores, não incline e não ponha contorno.</p>
+<h2 class="secao">Emblemas dos concursos</h2><p>Desenhos próprios, com cor e ícone definidos em <code>cor</code> e <code>icone</code> no arquivo do concurso. Não use o logotipo oficial dos órgãos.</p><div class="linha" id="emb"></div>
+<h2 class="secao">Cores</h2><div class="gl" id="cor"></div>
+<h2 class="secao">Letras</h2><div class="card" id="let"></div>
+<h2 class="secao">Espaços</h2><div class="card" id="esp"></div>
+<h2 class="secao">Ícones</h2><p>Grade de 24, traço 2, pontas redondas. Sempre acompanhados de texto ou de <code>aria-label</code>.</p><div class="gl" id="ico"></div>
+<h2 class="secao">Botões</h2><p>Um principal por bloco. O discreto serve para ações de apoio, e o vermelho, para apagar ou reportar.</p>
+<div class="card"><div class="linha"><button class="btn p">Principal</button><button class="btn">Secundário</button><button class="btn fant">Discreto</button><button class="btn fant perigo">Perigo</button><button class="btn p" disabled>Indisponível</button><button class="btn p peq">Pequeno</button></div></div>
+<h2 class="secao">Alternativas</h2>
+<div class="card"><div class="ops"><button class="op"><span class="l">A</span><span>Por marcar</span></button><button class="op sel"><span class="l">B</span><span>Marcada no simulado</span></button><button class="op certa" disabled><span class="l">C</span><span>Resposta certa</span></button><button class="op errada" disabled><span class="l">D</span><span>Marcada e errada</span></button></div><div class="fb ok" id="f1"></div><div class="fb bad" id="f2"></div><div class="fb br" id="f3"></div></div>
+<h2 class="secao">Formulário e aviso</h2>
+<div class="card"><label class="campo"><span>Campo de texto</span><input type="text" id="g1"></label><label class="campo"><span>Lista</span><select id="g2"><option>Primeira opção</option></select></label><label class="marcar"><input type="checkbox" id="g3" checked><span>Opção marcada</span></label></div><div class="aviso">Aviso: explica o que aconteceu e o que fazer.</div>
+</main>
+<script src="assets/core.js?v=4"></script><script src="assets/marca.js?v=4"></script><script src="data/bancas.js?v=4"></script><script src="data/anpd.js?v=4"></script><script src="data/bnb.js?v=4"></script>
+<script>
+var u=Portal.ui,$=function(i){return document.getElementById(i)};
+$("mk").innerHTML=u.simbolo()+"Aprova";
+$("emb").innerHTML=Portal.ordem.map(function(i){var c=Portal.concursos[i];return u.emblema(c)+"<span>"+c.sigla+"</span>"}).join("")+u.emblema({})+"<span>Padrão, para concurso novo</span>";
+$("cor").innerHTML="marca marca-suave guia guia-linha guia-suave rosa texto texto2 linha ok ok-suave erro erro-suave alerta alerta-suave".split(" ").map(function(c){return '<figure><div class="am" style="background:var(--'+c+')"></div><figcaption>--'+c+"</figcaption></figure>"}).join("");
+$("let").innerHTML=[["l7","Nota"],["l6","Título da tela"],["l5","Título de seção"],["l4","Enunciado da questão"],["l3","Texto e botões"],["l2","Texto de apoio"],["l1","Menu e rodapé"]].map(function(l){return '<p style="font-size:var(--'+l[0]+");line-height:1.2;font-weight:"+(l[0]>"l4"?800:400)+'">'+l[1]+' <span class="sub">--'+l[0]+"</span></p>"}).join("");
+$("esp").innerHTML=[1,2,3,4,5,6,7].map(function(n){return '<div class="linha mb"><span class="sub">--e'+n+'</span><div class="md" style="width:var(--e'+n+')"></div></div>'}).join("");
+$("ico").innerHTML=u.nomes.map(function(n){return "<figure>"+u.ic(n)+"<figcaption>"+n+"</figcaption></figure>"}).join("");
+$("f1").innerHTML=u.ic("certo")+"Você acertou.";$("f2").innerHTML=u.ic("errado")+"Você errou.";$("f3").innerHTML=u.ic("branco")+"Você deixou em branco.";
+$("tema").onclick=function(){var d=document.documentElement;d.dataset.tema=d.dataset.tema==="escuro"?"claro":"escuro"};
+</script>
+</body></html>

@@ -10,14 +10,17 @@ Concursos atuais: **ANPD** (Cebraspe, 4 cargos) e **BNB** (FGV, 7 cargos), com 5
 - `data/porques-bnb.js`: por que cada alternativa errada está errada (A a E, vazio na correta)
 - `data/provas-bnb.js`: gabaritos oficiais das provas anteriores (os cadernos abrem no PDF original)
 - `data/bancas.js`: bancas e regra de pontuação
-- `assets/`: interface
+- `assets/sistema.css`: sistema visual (cores, letras, espaços e componentes)
+- `assets/marca.js`: símbolo, ícones e emblemas dos concursos
+- `assets/app.js`: telas
+- `guia.html`: catálogo visual, com logos e todos os componentes
 
 ## Publicar no GitHub Pages
 1. Envie todos os arquivos para a raiz do repositório (branch `main`).
 2. Em **Settings → Pages**, escolha *Deploy from a branch*, branch `main`, pasta `/ (root)`.
 3. O endereço será `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
 
-Ao alterar arquivos, troque o número `?v=3` no `index.html` para todos receberem a versão nova na hora.
+Ao alterar arquivos, troque o número `?v=4` no `index.html` para todos receberem a versão nova na hora.
 
 ## Adicionar um concurso
 1. Copie `data/bnb.js` (múltipla escolha) ou `data/anpd.js` (certo/errado) para `data/novo.js`.
@@ -33,6 +36,9 @@ Em `*-especificos.js`, inclua o cargo em `cargos`, com a lista de disciplinas em
 
 ## Adicionar uma prova anterior
 Copie um bloco de `data/provas-bnb.js`. `gab` tem uma letra por questão (`X` = anulada) e `ini` é o número da primeira questão. Pelo site, cada pessoa também pode cadastrar provas em *Provas*.
+
+## Emblema do concurso
+No arquivo do concurso, `cor` (ex.: `"#0a6672"`) e `icone` (nome de um ícone do `guia.html`) definem o emblema. Sem eles, usa-se o padrão. Não use logotipos oficiais.
 
 ## Adicionar uma banca
 Inclua um bloco em `data/bancas.js` com `id`, `nome`, `formato` (`"ce"` ou `"me"`), `penalidade` (pontos descontados por erro) e `estilo`.
