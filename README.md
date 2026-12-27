@@ -17,6 +17,8 @@ Concursos atuais: **ANPD** (Cebraspe, 4 cargos) e **BNB** (FGV, 7 cargos), com 5
 2. Em **Settings → Pages**, escolha *Deploy from a branch*, branch `main`, pasta `/ (root)`.
 3. O endereço será `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
 
+Ao alterar arquivos, troque o número `?v=3` no `index.html` para todos receberem a versão nova na hora.
+
 ## Adicionar um concurso
 1. Copie `data/bnb.js` (múltipla escolha) ou `data/anpd.js` (certo/errado) para `data/novo.js`.
 2. Troque `id`, `sigla`, `nome`, `cargo`, `banca`, `disciplinas` e as questões.
