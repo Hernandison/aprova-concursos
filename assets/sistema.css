@@ -16,7 +16,7 @@
   --canto:8px; --canto-g:14px; --redondo:99px; --t1:1px; --t2:2px; --toque:48px; --toque-p:44px;
   --fonte:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
-[data-tema="escuro"]{
+[data-tema="escuro"]{ color-scheme:dark;
   --fundo:#0f1326; --papel:#181e38; --apoio:#1d2442; --texto:#eef1ff; --texto2:#adb5d6; --linha:#343d63;
   --marca:#9aabff; --marca-forte:#b9c4ff; --marca-suave:#29336a; --sobre-marca:#0f1326; --faixa:#1a2a8f;
   --guia:#f08fab; --guia-linha:#6b3a4d; --guia-suave:#2a1f36;
